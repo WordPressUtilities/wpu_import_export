@@ -6,6 +6,11 @@ if (!defined('ABSPATH')) {
 
 class WPUImportExportCLI {
 
+    public function __construct() {
+        @set_time_limit(0);
+        @ini_set('memory_limit', apply_filters('wpu_import_export__cli_memory_limit', '2G'));
+    }
+
     /**
      * Import a CSV file into a registered post type.
      *
