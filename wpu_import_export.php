@@ -4,7 +4,7 @@ Plugin Name: WPU Import Export
 Plugin URI: https://github.com/WordPressUtilities/wpu_import_export
 Update URI: https://github.com/WordPressUtilities/wpu_import_export
 Description: Simple import export
-Version: 0.14.4
+Version: 0.14.5
 Author: Darklg
 Author URI: https://darklg.me/
 Text Domain: wpu_import_export
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
 }
 
 class WPUImportExport {
-    private $plugin_version = '0.14.4';
+    private $plugin_version = '0.14.5';
     private $plugin_settings = array(
         'id' => 'wpu_import_export',
         'name' => 'WPU Import Export'
@@ -63,6 +63,9 @@ class WPUImportExport {
 
         /* Compatibility with WPU Post Metas */
         add_filter('wpu_import_export_post_types', array(&$this, 'wpu_post_metas__post_types'), 21, 1);
+
+        /* Compatibility with Polylang */
+        add_filter('pll_copy_post_metas', array(&$this, 'pll_copy_post_metas'), 10, 3);
     }
 
     /* ----------------------------------------------------------
@@ -649,6 +652,15 @@ class WPUImportExport {
             $this->translated_post_types_cache[$post_type] = function_exists('pll_is_translated_post_type') && pll_is_translated_post_type($post_type);
         }
         return $this->translated_post_types_cache[$post_type];
+    }
+
+    /* Never copy the unique key to a new translation : the lookup would match the source post */
+    public function pll_copy_post_metas($keys, $sync = false, $from = 0) {
+        $post_type = get_post_type($from);
+        if (!$post_type || !isset($this->post_types[$post_type])) {
+            return $keys;
+        }
+        return array_values(array_diff($keys, array($this->post_types[$post_type]['unique_key'])));
     }
 
     public function page_action__export() {
